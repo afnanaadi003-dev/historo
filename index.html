@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Historo — Historical Videos, Movies, Series, Podcasts & Endless Reels</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cinzel (Royal Display) + Inter (UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Cinzel', 'Georgia', 'serif'],
+          },
+          colors: {
+            historo: {
+              bg: '#120e0b',
+              surface: '#1b1511',
+              surface2: '#241c16',
+              gold: '#d4af37',
+              copper: '#b85d3b',
+              emerald: '#1f5f5b',
+              burgundy: '#6e2135',
+              lapis: '#1e4268',
+              parchment: '#f4ead5',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(212, 175, 55, 0.28); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(212, 175, 55, 0.55); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Scrubber */
+    input[type="range"].hist-scrubber {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].hist-scrubber::-webkit-slider-runnable-track {
+      height: 5px;
+      border-radius: 9999px;
+      background: rgba(244, 234, 213, 0.25);
+    }
+    input[type="range"].hist-scrubber::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -4px;
+      background: #d4af37;
+      height: 13px;
+      width: 13px;
+      border-radius: 50%;
+      box-shadow: 0 0 0 2px #120e0b;
+    }
+
+    /* Endless Reels vertical snap */
+    .reels-snap {
+      scroll-snap-type: y mandatory;
+      overflow-y: scroll;
+      -webkit-overflow-scrolling: touch;
+    }
+    .reel-slide {
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+    }
+
+    /* Subtle animated gold shimmer */
+    .gold-gradient {
+      background: linear-gradient(135deg, #f0d27a 0%, #d4af37 45%, #a97f1d 100%);
+    }
+    .royal-card-border {
+      border-color: rgba(212, 175, 55, 0.22);
+    }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    /* Podcast wave bars */
+    @keyframes wave {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+    .wave-bar { animation: wave 1.1s ease-in-out infinite; transform-origin: bottom; }
+  </style>
+</head>
+<body class="bg-[#f4ead5] text-[#231912] dark:bg-[#120e0b] dark:text-[#f4ead5] font-sans antialiased transition-colors duration-200 selection:bg-amber-500/30">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[140] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ========================================== -->
+  <!-- TOP HEADER BAR                             -->
+  <!-- ========================================== -->
+  <header class="sticky top-0 z-50 h-16 bg-[#efe2c4]/95 dark:bg-[#17120e]/95 backdrop-blur-md border-b border-amber-700/25 dark:border-[#d4af37]/20 px-3 sm:px-5 flex items-center justify-between gap-2 sm:gap-3">
+    <!-- Brand Logo with Historical Crown/Arch SVG -->
+    <button onclick="switchView('home')" class="flex items-center gap-2.5 shrink-0 group focus:outline-none">
+      <div class="w-9 h-9 rounded-xl gold-gradient flex items-center justify-center text-[#120e0b] shadow-md shadow-amber-900/30 group-hover:scale-105 transition-transform">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/>
+        </svg>
+      </div>
+      <div class="flex flex-col leading-none text-left">
+        <span class="font-display text-lg sm:text-xl font-extrabold tracking-wider text-amber-800 dark:text-[#d4af37]">HISTORO</span>
+        <span class="text-[9px] font-semibold tracking-[0.2em] uppercase text-amber-900/60 dark:text-[#f4ead5]/60">Chronicles • Cinema • Reels</span>
+      </div>
+    </button>
+
+    <!-- Search Bar + Language Filter -->
+    <div class="flex-1 max-w-2xl mx-1 flex items-center gap-2">
+      <div class="relative flex-1">
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-amber-800/50 dark:text-[#d4af37]/60 text-xs"></i>
+        <input
+          id="search-input"
+          type="text"
+          oninput="handleSearch(this.value)"
+          placeholder="Search Caliphates, wars, kings, food, movies, podcasts..."
+          class="w-full h-9 sm:h-10 pl-9 pr-8 rounded-full bg-white/80 dark:bg-[#241c16] border border-amber-700/25 dark:border-[#d4af37]/25 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#d4af37]/40"
+        />
+        <button id="clear-search" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-xs opacity-60 hover:opacity-100">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Language Selector (All Languages) -->
+      <select id="language-select" onchange="changeLanguage(this.value)" class="hidden md:block h-9 px-2.5 rounded-full bg-white/80 dark:bg-[#241c16] border border-amber-700/25 dark:border-[#d4af37]/25 text-xs font-semibold focus:outline-none cursor-pointer">
+        <option value="All">🌐 All Languages</option>
+        <option value="English">English</option>
+        <option value="Arabic">العربية (Arabic)</option>
+        <option value="Bengali">বাংলা (Bengali)</option>
+        <option value="Turkish">Türkçe (Turkish)</option>
+        <option value="Persian">فارسی (Persian)</option>
+        <option value="Hindi">हिन्दी (Hindi)</option>
+        <option value="Spanish">Español</option>
+        <option value="French">Français</option>
+        <option value="Mandarin">中文 (Mandarin)</option>
+      </select>
+    </div>
+
+    <!-- Header Action Buttons -->
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <!-- Shorts / Endless Reels Shortcut -->
+      <button onclick="switchView('reels')" class="flex items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-full bg-[#6e2135] hover:bg-[#842941] text-[#f4ead5] text-xs font-bold shadow-sm transition-colors">
+        <i class="fa-solid fa-bolt text-[#d4af37]"></i>
+        <span class="hidden sm:inline">Reels</span>
+      </button>
+
+      <!-- Token Wallet Pill -->
+      <button onclick="openTokenModal()" class="flex items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-full gold-gradient text-[#120e0b] text-xs font-extrabold shadow-sm hover:brightness-110 transition-all">
+        <i class="fa-solid fa-coins"></i>
+        <span id="header-token-balance">150</span>
+        <span class="hidden xl:inline">Tokens</span>
+      </button>
+
+      <!-- Theme Toggle (Obsidian / Parchment) -->
+      <button onclick="toggleTheme()" title="Toggle Obsidian / Parchment Theme" class="w-9 h-9 rounded-full flex items-center justify-center bg-white/60 dark:bg-[#241c16] border border-amber-700/20 dark:border-[#d4af37]/25 hover:scale-105 transition-transform">
+        <i id="theme-icon" class="fa-solid fa-scroll text-[#d4af37] text-sm"></i>
+      </button>
+
+      <!-- Right Sidebar Toggle -->
+      <button onclick="toggleRightSidebar()" title="Toggle Navigation" class="w-9 h-9 rounded-full flex items-center justify-center bg-white/60 dark:bg-[#241c16] border border-amber-700/20 dark:border-[#d4af37]/25 hover:bg-amber-500/15 transition-colors">
+        <i class="fa-solid fa-bars text-sm"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================================== -->
+  <!-- THREE-COLUMN LAYOUT                        -->
+  <!-- Left: Video Suggestions | Center: Stage | Right: Nav Sidebar -->
+  <!-- ========================================== -->
+  <div class="max-w-[1920px] mx-auto flex min-h-[calc(100vh-4rem)] relative">
+
+    <!-- LEFT COLUMN: Persistent "Up Next" / Video Suggestions -->
+    <aside id="left-suggestions" class="hidden lg:flex flex-col w-72 xl:w-80 shrink-0 border-r border-amber-700/20 dark:border-[#d4af37]/15 bg-[#efe2c4]/50 dark:bg-[#16110d] sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto p-3">
+      <div class="flex items-center justify-between mb-2.5 px-1">
+        <h2 class="font-display text-xs font-bold uppercase tracking-widest text-amber-800 dark:text-[#d4af37] flex items-center gap-1.5">
+          <i class="fa-solid fa-compass"></i> Up Next
+        </h2>
+        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#1f5f5b]/20 text-emerald-700 dark:text-emerald-300">Autoplay</span>
+      </div>
+
+      <div id="left-suggestions-list" class="flex flex-col gap-2.5"></div>
+
+      <!-- AI Ad Small Rail Card -->
+      <div class="mt-4 p-3 rounded-2xl bg-[#1e4268]/15 dark:bg-[#1e4268]/30 border border-[#1e4268]/40 text-xs">
+        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-sky-700 dark:text-sky-300 mb-1">
+          <span><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Historo AI Ad</span>
+          <span>Sponsored</span>
+        </div>
+        <p class="font-bold text-sm leading-snug">Master Islamic Architecture &amp; Calligraphy</p>
+        <p class="opacity-75 text-[11px] mt-1">Interactive 12-module visual course with museum historians.</p>
+        <button onclick="switchView('courses')" class="mt-2.5 w-full py-1.5 rounded-lg bg-[#1e4268] hover:bg-[#275585] text-[#f4ead5] font-bold text-[11px]">Explore Course</button>
+      </div>
+    </aside>
+
+    <!-- CENTER MAIN STAGE -->
+    <main id="center-stage" class="flex-1 min-w-0 p-3 sm:p-5 lg:p-6">
+
+      <!-- ============================ -->
+      <!-- VIEW 1: HOME                 -->
+      <!-- ============================ -->
+      <section id="view-home" class="space-y-5">
+        <!-- Caliphates & Calligraphy Hero Slider -->
+        <div class="relative rounded-3xl overflow-hidden shadow-2xl border royal-card-border bg-[#120e0b]">
+          <div id="hero-slider" class="relative h-72 sm:h-80 md:h-96 w-full overflow-hidden"></div>
+          <button onclick="prevHero()" class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/50 hover:bg-black/80 text-[#d4af37] border border-[#d4af37]/30 flex items-center justify-center">
+            <i class="fa-solid fa-chevron-left text-sm"></i>
+          </button>
+          <button onclick="nextHero()" class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/50 hover:bg-black/80 text-[#d4af37] border border-[#d4af37]/30 flex items-center justify-center">
+            <i class="fa-solid fa-chevron-right text-sm"></i>
+          </button>
+          <div id="hero-dots" class="absolute bottom-4 right-5 flex gap-2 z-20"></div>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div id="category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+        <!-- Section Title Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+          <h2 id="feed-heading" class="font-display text-lg font-bold text-amber-900 dark:text-[#d4af37]">Chronicles &amp; Documentaries</h2>
+          <span id="feed-count" class="text-xs opacity-70"></span>
+        </div>
+
+        <!-- Main Video Grid -->
+        <div id="video-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+      </section>
+
+      <!-- ============================ -->
+      <!-- VIEW 2: WATCH PLAYER + AI AD -->
+      <!-- ============================ -->
+      <section id="view-watch" class="hidden space-y-5">
+        <div class="flex items-center justify-between">
+          <button onclick="switchView('home')" class="text-xs font-bold flex items-center gap-1.5 text-amber-800 dark:text-[#d4af37] hover:underline">
+            <i class="fa-solid fa-arrow-left"></i> Back to Historo
+          </button>
+          <span id="watch-lang-badge" class="px-2.5 py-0.5 rounded-full bg-[#1f5f5b]/25 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold"></span>
+        </div>
+
+        <!-- Custom Video Player Container -->
+        <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-black border royal-card-border shadow-2xl group">
+          <video id="main-player" class="w-full h-full object-cover" playsinline controlsList="nodownload" onclick="togglePlay()"></video>
+
+          <!-- AI Pre-Roll Ad Overlay -->
+          <div id="ai-ad-overlay" class="hidden absolute inset-0 z-30 bg-black/85 backdrop-blur-sm flex flex-col justify-between p-4 sm:p-6">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full bg-[#1e4268] text-[#f4ead5] text-[11px] font-bold border border-sky-400/30">
+                <i class="fa-solid fa-wand-magic-sparkles mr-1 text-[#d4af37]"></i> Historo AI Ad • Targeted
+              </span>
+              <button id="skip-ad-btn" onclick="skipAd()" disabled class="px-4 py-1.5 rounded-full bg-white/20 text-white text-xs font-bold border border-white/25 cursor-not-allowed">
+                Skip Ad in 5s
+              </button>
+            </div>
+            <div class="max-w-xl space-y-2 text-[#f4ead5]">
+              <p id="ai-ad-category" class="text-[11px] uppercase tracking-widest text-[#d4af37] font-bold"></p>
+              <h3 id="ai-ad-title" class="font-display text-xl sm:text-2xl font-bold"></h3>
+              <p id="ai-ad-desc" class="text-xs sm:text-sm opacity-85"></p>
+            </div>
+            <div class="w-full h-1 rounded-full bg-white/20 overflow-hidden">
+              <div id="ai-ad-bar" class="h-full bg-[#d4af37] transition-all duration-1000 w-0"></div>
+            </div>
+          </div>
+
+          <!-- Center Play Button -->
+          <button id="center-play-btn" onclick="togglePlay()" class="absolute inset-0 m-auto w-16 h-16 rounded-full gold-gradient text-[#120e0b] flex items-center justify-center shadow-2xl hover:scale-105 transition-all z-10">
+            <i id="center-play-icon" class="fa-solid fa-play text-xl ml-1"></i>
+          </button>
+
+          <!-- Custom Controls -->
+          <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent p-3 sm:p-4 flex flex-col gap-2 z-20">
+            <input id="player-scrubber" type="range" min="0" max="100" value="0" oninput="seekPlayer(this.value)" class="hist-scrubber w-full" />
+            <div class="flex items-center justify-between text-[#f4ead5] text-xs sm:text-sm">
+              <div class="flex items-center gap-3">
+                <button onclick="togglePlay()" class="hover:text-[#d4af37]"><i id="ctrl-play-icon" class="fa-solid fa-play"></i></button>
+                <button onclick="toggleMute()" class="hover:text-[#d4af37]"><i id="ctrl-vol-icon" class="fa-solid fa-volume-high"></i></button>
+                <span id="player-time" class="text-xs tabular-nums">0:00 / 0:00</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <select onchange="setSpeed(this.value)" class="bg-black/60 border border-white/20 rounded px-1.5 py-0.5 text-[11px]">
+                  <option value="1">1x</option>
+                  <option value="1.25">1.25x</option>
+                  <option value="1.5">1.5x</option>
+                  <option value="2">2x</option>
+                </select>
+                <button onclick="toggleTheater()" class="hidden sm:block hover:text-[#d4af37]" title="Theater Mode"><i class="fa-solid fa-expand"></i></button>
+                <button onclick="goFullscreen()" class="hover:text-[#d4af37]" title="Fullscreen"><i class="fa-solid fa-up-right-and-down-left-from-center"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Video Title & Actions ("Reminds Me", Like, Save, Share) -->
+        <div class="p-4 sm:p-5 rounded-2xl bg-white/80 dark:bg-[#1b1511] border royal-card-border space-y-4">
+          <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
+            <div>
+              <span id="watch-cat-badge" class="inline-block px-2.5 py-0.5 rounded-full bg-[#b85d3b]/20 text-[#b85d3b] dark:text-amber-300 text-[11px] font-bold mb-1.5"></span>
+              <h1 id="watch-title" class="font-display text-xl sm:text-2xl font-bold leading-snug"></h1>
+              <p id="watch-meta" class="text-xs opacity-70 mt-1"></p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button id="watch-reminds-btn" onclick="toggleRemindsCurrent()" class="px-4 py-2 rounded-full bg-[#b85d3b] hover:bg-[#cf6b46] text-[#f4ead5] text-xs font-bold shadow flex items-center gap-1.5 transition-colors">
+                <i class="fa-solid fa-bell"></i> Reminds Me
+              </button>
+              <button id="watch-like-btn" onclick="toggleLikeCurrent()" class="px-3.5 py-2 rounded-full bg-[#6e2135]/15 dark:bg-[#6e2135]/35 text-[#6e2135] dark:text-rose-300 border border-[#6e2135]/30 text-xs font-bold flex items-center gap-1.5">
+                <i class="fa-regular fa-heart"></i> <span id="watch-like-count">0</span>
+              </button>
+              <button onclick="toggleSaveCurrent()" id="watch-save-btn" class="px-3.5 py-2 rounded-full bg-[#1f5f5b]/15 dark:bg-[#1f5f5b]/35 text-[#1f5f5b] dark:text-emerald-300 border border-[#1f5f5b]/30 text-xs font-bold flex items-center gap-1.5">
+                <i class="fa-regular fa-bookmark"></i> Save
+              </button>
+              <button onclick="copyShare()" class="px-3.5 py-2 rounded-full bg-amber-500/15 text-amber-800 dark:text-[#d4af37] text-xs font-bold flex items-center gap-1.5">
+                <i class="fa-solid fa-share-nodes"></i> Share
+              </button>
+            </div>
+          </div>
+          <p id="watch-desc" class="text-sm opacity-85 leading-relaxed pt-3 border-t border-amber-700/15 dark:border-[#d4af37]/15"></p>
+        </div>
+
+        <!-- Comments -->
+        <div class="p-4 sm:p-5 rounded-2xl bg-white/80 dark:bg-[#1b1511] border royal-card-border space-y-4">
+          <h3 id="comments-title" class="font-display text-sm font-bold text-amber-800 dark:text-[#d4af37]">Scholarly Comments</h3>
+          <form onsubmit="postComment(event)" class="flex gap-2">
+            <input id="comment-input" type="text" required placeholder="Share your historical insight or question..." class="flex-1 h-10 px-3.5 rounded-xl bg-amber-50 dark:bg-[#241c16] border border-amber-700/20 dark:border-[#d4af37]/20 text-xs sm:text-sm focus:outline-none" />
+            <button type="submit" class="px-4 h-10 rounded-xl gold-gradient text-[#120e0b] text-xs font-extrabold">Post</button>
+          </form>
+          <div id="comments-list" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ============================ -->
+      <!-- VIEW 3: ENDLESS REELS (Shorts) -->
+      <!-- ============================ -->
+      <section id="view-reels" class="hidden -m-3 sm:-m-5 lg:-m-6">
+        <div class="relative h-[calc(100vh-4rem)] w-full bg-[#090705]">
+          <button onclick="switchView('home')" class="absolute top-4 left-4 z-30 px-3.5 py-1.5 rounded-full bg-black/60 backdrop-blur text-[#d4af37] border border-[#d4af37]/30 text-xs font-bold">
+            <i class="fa-solid fa-arrow-left mr-1"></i> Exit Reels
+          </button>
+          <div id="reels-container" class="reels-snap h-full w-full"></div>
+        </div>
+      </section>
+
+      <!-- ============================ -->
+      <!-- VIEW 4: MOVIES & TV SERIES (Token Unlock) -->
+      <!-- ============================ -->
+      <section id="view-movies" class="hidden space-y-5">
+        <div class="flex flex-wrap items-end justify-between gap-3 pb-3 border-b border-amber-700/20 dark:border-[#d4af37]/20">
+          <div>
+            <h1 class="font-display text-2xl font-extrabold text-amber-900 dark:text-[#d4af37]">Historic Movies &amp; TV Series</h1>
+            <p class="text-xs sm:text-sm opacity-75">Unlock premium epic films &amp; docu-series permanently using your Historo Tokens.</p>
+          </div>
+          <button onclick="openTokenModal()" class="px-4 py-2 rounded-full gold-gradient text-[#120e0b] text-xs font-extrabold shadow">
+            <i class="fa-solid fa-coins mr-1"></i> Buy Tokens (Card)
+          </button>
+        </div>
+        <div id="movies-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+      </section>
+
+      <!-- ============================ -->
+      <!-- VIEW 5: PODCASTS             -->
+      <!-- ============================ -->
+      <section id="view-podcasts" class="hidden space-y-5">
+        <div class="pb-3 border-b border-amber-700/20 dark:border-[#d4af37]/20">
+          <h1 class="font-display text-2xl font-extrabold text-amber-900 dark:text-[#d4af37]">Historical Podcast Channels</h1>
+          <p class="text-xs sm:text-sm opacity-75">Deep-dive audio narratives on empires, wars, ancient cuisines &amp; cultural shifts.</p>
+        </div>
+        <div id="podcasts-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- ============================ -->
+      <!-- VIEW 6: COURSES              -->
+      <!-- ============================ -->
+      <section id="view-courses" class="hidden space-y-5">
+        <div class="pb-3 border-b border-amber-700/20 dark:border-[#d4af37]/20">
+          <h1 class="font-display text-2xl font-extrabold text-amber-900 dark:text-[#d4af37]">Historo Academy Courses</h1>
+          <p class="text-xs sm:text-sm opacity-75">Structured historical courses taught by scholars, archivists, and master calligraphers.</p>
+        </div>
+        <div id="courses-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+      </section>
+
+      <!-- ============================ -->
+      <!-- VIEW 7: BRAND CHANNELS       -->
+      <!-- ============================ -->
+      <section id="view-brands" class="hidden space-y-5">
+        <div class="pb-3 border-b border-amber-700/20 dark:border-[#d4af37]/20">
+          <h1 class="font-display text-2xl font-extrabold text-amber-900 dark:text-[#d4af37]">Official Brand &amp; Museum Channels</h1>
+          <p class="text-xs sm:text-sm opacity-75">Verified heritage archives, publishing houses, and historical studios.</p>
+        </div>
+        <div id="brands-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- ============================ -->
+      <!-- VIEW 8: LIBRARY / WALLET     -->
+      <!-- ============================ -->
+      <section id="view-library" class="hidden space-y-5">
+        <div class="p-5 rounded-3xl bg-gradient-to-r from-[#1b1511] via-[#2b1f15] to-[#1e4268] text-[#f4ead5] border royal-card-border flex flex-wrap items-center justify-between gap-4 shadow-xl">
+          <div>
+            <p class="text-[11px] uppercase tracking-widest text-[#d4af37] font-bold">Your Historo Wallet</p>
+            <p class="font-display text-3xl font-extrabold mt-1"><span id="wallet-balance">150</span> Tokens</p>
+            <p class="text-xs opacity-75 mt-1"><span id="unlocked-count">0</span> premium movies &amp; series unlocked permanently</p>
+          </div>
+          <button onclick="openTokenModal()" class="px-5 py-2.5 rounded-full gold-gradient text-[#120e0b] text-xs font-extrabold shadow-lg">
+            <i class="fa-solid fa-credit-card mr-1.5"></i> Buy Tokens with Card
+          </button>
+        </div>
+        <h2 class="font-display text-lg font-bold text-amber-900 dark:text-[#d4af37]">Saved Videos &amp; Unlocked Films</h2>
+        <div id="library-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+      </section>
+    </main>
+
+    <!-- RIGHT COLUMN: Collapsible Historical Navigation Sidebar -->
+    <aside id="right-sidebar" class="fixed lg:sticky top-16 right-0 z-40 h-[calc(100vh-4rem)] w-64 shrink-0 bg-[#efe2c4] dark:bg-[#17120e] border-l border-amber-700/20 dark:border-[#d4af37]/15 flex flex-col justify-between p-3 overflow-y-auto transition-transform duration-300 translate-x-full lg:translate-x-0">
+      <nav class="space-y-1">
+        <p class="px-3 pt-1 pb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-amber-800/60 dark:text-[#d4af37]/60">Navigate History</p>
+        <button onclick="switchView('home')" data-nav="home" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold bg-[#d4af37]/20 text-amber-900 dark:text-[#d4af37]">
+          <i class="fa-solid fa-landmark w-5 text-center"></i><span>Home</span>
+        </button>
+        <button onclick="switchView('reels')" data-nav="reels" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold hover:bg-amber-500/10">
+          <i class="fa-solid fa-bolt w-5 text-center text-[#b85d3b]"></i><span>Endless Reels</span>
+        </button>
+        <button onclick="switchView('movies')" data-nav="movies" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold hover:bg-amber-500/10">
+          <i class="fa-solid fa-crown w-5 text-center text-[#d4af37]"></i><span>Movies &amp; Series</span>
+        </button>
+        <button onclick="switchView('podcasts')" data-nav="podcasts" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold hover:bg-amber-500/10">
+          <i class="fa-solid fa-podcast w-5 text-center text-emerald-500"></i><span>Podcasts</span>
+        </button>
+        <button onclick="switchView('courses')" data-nav="courses" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold hover:bg-amber-500/10">
+          <i class="fa-solid fa-scroll w-5 text-center text-sky-500"></i><span>Courses</span>
+        </button>
+        <button onclick="switchView('brands')" data-nav="brands" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold hover:bg-amber-500/10">
+          <i class="fa-solid fa-shield-halved w-5 text-center text-[#b85d3b]"></i><span>Brand Channels</span>
+        </button>
+        <button onclick="switchView('library')" data-nav="library" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold hover:bg-amber-500/10">
+          <i class="fa-solid fa-wallet w-5 text-center text-[#d4af37]"></i><span>Library &amp; Wallet</span>
+        </button>
+
+        <div class="my-3 border-t border-amber-700/20 dark:border-[#d4af37]/15"></div>
+        <p class="px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-amber-800/60 dark:text-[#d4af37]/60">Quick Eras &amp; Topics</p>
+        <div id="right-shortcuts" class="space-y-0.5 text-xs"></div>
+      </nav>
+
+      <div class="mt-4 p-3.5 rounded-2xl bg-[#6e2135]/15 dark:bg-[#6e2135]/25 border border-[#6e2135]/30 text-xs">
+        <p class="font-display font-bold text-[#6e2135] dark:text-[#d4af37] flex items-center gap-1.5"><i class="fa-solid fa-feather-pointed"></i> Historo Archives</p>
+        <p class="mt-1 opacity-75">Preserving human civilization across films, podcasts, reels &amp; courses in all languages.</p>
+      </div>
+    </aside>
+    <div id="right-backdrop" onclick="toggleRightSidebar()" class="hidden fixed inset-0 bg-black/50 z-30 lg:hidden"></div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: BUY TOKENS (CARD CHECKOUT)          -->
+  <!-- ========================================== -->
+  <div id="token-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-3xl bg-[#f4ead5] dark:bg-[#1b1511] border royal-card-border shadow-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-lg font-extrabold text-amber-900 dark:text-[#d4af37]"><i class="fa-solid fa-coins mr-1.5"></i>Buy Historo Tokens</h3>
+        <button onclick="closeTokenModal()" class="p-1.5 hover:bg-amber-500/15 rounded-full"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <button onclick="selectPack(500, '$4.99')" class="pack-btn p-3 rounded-2xl border border-[#d4af37] bg-[#d4af37]/15 font-bold text-xs">
+          <div class="text-base text-[#d4af37]">500</div><div>$4.99</div>
+        </button>
+        <button onclick="selectPack(1000, '$8.99')" class="pack-btn p-3 rounded-2xl border border-amber-700/25 dark:border-zinc-700 font-bold text-xs">
+          <div class="text-base text-[#d4af37]">1,000</div><div>$8.99</div>
+        </button>
+        <button onclick="selectPack(2500, '$19.99')" class="pack-btn p-3 rounded-2xl border border-amber-700/25 dark:border-zinc-700 font-bold text-xs">
+          <div class="text-base text-[#d4af37]">2,500</div><div>$19.99</div>
+        </button>
+      </div>
+
+      <form onsubmit="completeTokenPurchase(event)" class="space-y-3 text-xs">
+        <input type="text" required placeholder="Cardholder Name" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#241c16] border border-amber-700/25 dark:border-[#d4af37]/25" />
+        <input type="text" required placeholder="Card Number (•••• •••• •••• 4242)" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#241c16] border border-amber-700/25 dark:border-[#d4af37]/25" />
+        <div class="grid grid-cols-2 gap-2">
+          <input type="text" required placeholder="MM / YY" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#241c16] border border-amber-700/25 dark:border-[#d4af37]/25" />
+          <input type="text" required placeholder="CVC" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#241c16] border border-amber-700/25 dark:border-[#d4af37]/25" />
+        </div>
+        <button id="buy-pack-submit" type="submit" class="w-full py-3 rounded-xl gold-gradient text-[#120e0b] text-sm font-extrabold shadow-lg">
+          Pay $4.99 • Add 500 Tokens
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // RELIABLE SAMPLE HTML5 VIDEOS
+    // ==========================================
+    const VIDEO_URLS = [
+      'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+      'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
+      'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
+      'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoy.mp4',
+      'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4'
+    ];
+
+    const categories = [
+      'All', 'Caliphates & Calligraphy', 'Movies', 'TV Series', 'Educational',
+      'Food', 'Cultural', 'Cloth & Attire', 'War & Strategy', 'Kings & Queens',
+      'Book Review', 'Podcast', 'Course', 'Historical Places', 'Conquering Info'
+    ];
+
+    const heroSlides = [
+      {
+        title: 'Golden Age of the Caliphates & Sacred Calligraphy',
+        subtitle: 'Journey through Cordoba, Baghdad & Damascus—domes, geometric arches, and master ink scripts that illuminated the world.',
+        img: 'https://images.unsplash.com/photo-1564769625905-50e93615e769?auto=format&fit=crop&w=1400&q=80',
+        videoId: 'v1'
+      },
+      {
+        title: 'Ornate Calligraphy & Manuscripts of the Silk Road',
+        subtitle: 'Explore rare Qur’anic folios, imperial decrees, and the artisans who transformed words into timeless architecture.',
+        img: 'https://images.unsplash.com/photo-1584551246679-0daf3d275d0f?auto=format&fit=crop&w=1400&q=80',
+        videoId: 'v2'
+      },
+      {
+        title: 'Domes of Empires: Ottoman, Mughal & Andalusian Glory',
+        subtitle: 'Walk beneath breathtaking mosaics and courtyards engineered centuries ago across three continents.',
+        img: 'https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=1400&q=80',
+        videoId: 'v3'
+      }
+    ];
+
+    const videosData = [
+      { id: 'v1', title: 'Inside the Great Mosque of Cordoba: Caliphate Architecture', channel: 'Caliphate Archives', cat: 'Caliphates & Calligraphy', lang: 'English', duration: '18:42', views: '1.8M', likes: 54200, tokens: 0, thumb: 'https://images.unsplash.com/photo-1564769625905-50e93615e769?auto=format&fit=crop&w=900&q=80', src: VIDEO_URLS[0], desc: 'An immersive documentary exploring the double-tiered arches, marble columns, and golden mosaics of Al-Andalus.' },
+      { id: 'v2', title: 'The Art of Thuluth & Kufic Calligraphy Explained', channel: 'Qalam Heritage', cat: 'Caliphates & Calligraphy', lang: 'Arabic', duration: '14:15', views: '920K', likes: 38100, tokens: 0, thumb: 'https://images.unsplash.com/photo-1584551246679-0daf3d275d0f?auto=format&fit=crop&w=900&q=80', src: VIDEO_URLS[1], desc: 'Master calligraphers demonstrate reed pen carving, soot ink preparation, and proportional geometry.' },
+      { id: 'v3', title: 'Empires of Marble: The Complete Feature Film', channel: 'Historo Cinema', cat: 'Movies', lang: 'English', duration: '2:14:00', views: '2.4M', likes: 91000, tokens: 50, thumb: 'https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=900&q=80', src: VIDEO_URLS[2], desc: 'Premium historical feature film tracing the architects, sultans, and poets behind the world’s grandest monuments.' },
+      { id: 'v4', title: 'Siege Tactics & Cavalry Strategy of the Medieval Era', channel: 'Iron Banner Docs', cat: 'War & Strategy', lang: 'Turkish', duration: '22:10', views: '1.1M', likes: 41200, tokens: 0, thumb: 'https://images.unsplash.com/photo-1599940824399-b87987ceb72a?auto=format&fit=crop&w=900&q=80', src: VIDEO_URLS[3], desc: 'Animated tactical maps and expert commentary on flanking maneuvers, siege engines, and terrain mastery.' },
+      { id: 'v5', title: 'Royal Feasts: What Kings & Queens Ate 500 Years Ago', channel: 'Chronicle Kitchen', cat: 'Food', lang: 'Bengali', duration: '12:30', views: '640K', likes: 27400, tokens: 0, thumb: 'https://images.unsplash.com/photo-1541518763669-27fef04b14ea?auto=format&fit=crop&w=900&q=80', src: VIDEO_URLS[4], desc: 'Recreating saffron rice banquets, spiced flatbreads, and honeyed pastries straight from palace ledgers.' },
+      { id: 'v6', title: 'The Rise of Baghdad House of Wisdom — Series Ep. 1', channel: 'Historo Originals', cat: 'TV Series', lang: 'Persian', duration: '52:00', views: '1.5M', likes: 68900, tokens: 100, thumb: 'https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=900&q=80', src: VIDEO_URLS[1], desc: 'Premium series dramatizing astronomers, translators, and physicians in 9th-century Abbasid Baghdad.' },
+      { id: 'v7', title: 'Silks, Turbans & Royal Attire Across Three Empires', channel: 'Heritage Loom', cat: 'Cloth & Attire', lang: 'Hindi', duration: '16:05', views: '490K', likes: 19500, tokens: 0, thumb: 'https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=900&q=80', src: VIDEO_URLS[0], desc: 'Discover brocades, indigo dyes, and court garments worn by emperors, diplomats, and merchants.' },
+      { id: 'v8', title: 'Forgotten Conquests of the Ancient World', channel: 'Compass & Sword', cat: 'Conquering Info', lang: 'Spanish', duration: '19:45', views: '775K', likes: 30200, tokens: 0, thumb: 'https://images.unsplash.com/photo-1503177119275-0aa32b3a9368?auto=format&fit=crop&w=900&q=80', src: VIDEO_URLS[3], desc: 'Tracing trade routes, decisive battles, and shifting borders across Eurasia and North Africa.' },
+      { id: 'v9', title: 'Book Review: The Silk Roads — A New History of the World', channel: 'Scroll & Quill', cat: 'Book Review', lang: 'English', duration: '11:20', views: '310K', likes: 14100, tokens: 0, thumb: 'https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=900&q=80', src: VIDEO_URLS[4], desc: 'A thoughtful review breaking down the book’s boldest arguments and must-read chapters.' }
+    ];
+
+    const podcastsData = [
+      { title: 'Echoes of Al-Andalus', host: 'Dr. Tariq Vance', eps: '42 Episodes', duration: '48 min avg' },
+      { title: 'Crowns & Chronicles', host: 'Lady Eleanor Ward', eps: '68 Episodes', duration: '55 min avg' },
+      { title: 'Spices of Antiquity', host: 'Chef Kabir Sen', eps: '29 Episodes', duration: '35 min avg' },
+      { title: 'War Room Archives', host: 'Col. Matteo Conti', eps: '54 Episodes', duration: '62 min avg' }
+    ];
+
+    const coursesData = [
+      { title: 'Mastering Islamic Calligraphy', level: 'Beginner → Master', lessons: '12 Modules', badge: 'Featured' },
+      { title: 'Military Strategy Through the Ages', level: 'Intermediate', lessons: '16 Modules', badge: 'Popular' },
+      { title: 'World Culinary History (500–1900)', level: 'All Levels', lessons: '10 Modules', badge: 'New' }
+    ];
+
+    const brandsData = [
+      { name: 'Museum Heritage Archives', role: 'Verified Institution', subs: '1.2M' },
+      { name: 'Royal Publishing House', role: 'Books & Manuscripts', subs: '640K' },
+      { name: 'Heritage Loom Studio', role: 'Historical Attire', subs: '420K' },
+      { name: 'Historo Cinema Studios', role: 'Original Movies & Series', subs: '2.1M' }
+    ];
+
+    // State (Persisted)
+    let activeCat = 'All';
+    let activeLang = 'All';
+    let activeVideoId = 'v1';
+    let heroIdx = 0;
+    let selectedPack = { tokens: 500, price: '$4.99' };
+    let adTimer = null;
+
+    let tokens = Number(localStorage.getItem('historo_tokens') ?? 150);
+    let unlockedIds = new Set(JSON.parse(localStorage.getItem('historo_unlocked') || '[]'));
+    let remindsChannels = new Set(JSON.parse(localStorage.getItem('historo_reminds') || '["Caliphate Archives"]'));
+    let savedIds = new Set(JSON.parse(localStorage.getItem('historo_saved') || '["v1"]'));
+    let likedIds = new Set(JSON.parse(localStorage.getItem('historo_liked') || '[]'));
+    let commentsMap = JSON.parse(localStorage.getItem('historo_comments') || JSON.stringify({
+      v1: [{ author: 'Historian Maya', text: 'The craftsmanship in Cordoba’s arches still astonishes modern engineers.' }]
+    }));
+
+    const persist = () => {
+      localStorage.setItem('historo_tokens', String(tokens));
+      localStorage.setItem('historo_unlocked', JSON.stringify([...unlockedIds]));
+      localStorage.setItem('historo_reminds', JSON.stringify([...remindsChannels]));
+      localStorage.setItem('historo_saved', JSON.stringify([...savedIds]));
+      localStorage.setItem('historo_liked', JSON.stringify([...likedIds]));
+      localStorage.setItem('historo_comments', JSON.stringify(commentsMap));
+      updateWalletUI();
+    };
+
+    const updateWalletUI = () => {
+      document.getElementById('header-token-balance').textContent = tokens;
+      document.getElementById('wallet-balance').textContent = tokens;
+      document.getElementById('unlocked-count').textContent = unlockedIds.size;
+    };
+
+    // ==========================================
+    // RENDER HERO, CATEGORIES, GRID & RAIL
+    // ==========================================
+    function renderHero() {
+      const s = heroSlides[heroIdx];
+      document.getElementById('hero-slider').innerHTML = `
+        <img src="${s.img}" class="w-full h-full object-cover opacity-75" />
+        <div class="absolute inset-0 bg-gradient-to-t from-[#120e0b] via-[#120e0b]/45 to-transparent"></div>
+        <div class="absolute bottom-6 left-6 right-6 max-w-2xl text-[#f4ead5]">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full gold-gradient text-[#120e0b] text-[10px] font-extrabold uppercase tracking-wider mb-3">
+            <i class="fa-solid fa-crown"></i> Caliphates &amp; Calligraphy Showcase
+          </span>
+          <h1 class="font-display text-2xl sm:text-4xl font-extrabold leading-tight">${s.title}</h1>
+          <p class="mt-2 text-xs sm:text-sm opacity-90 line-clamp-2">${s.subtitle}</p>
+          <div class="mt-4 flex flex-wrap gap-2.5">
+            <button onclick="attemptOpenVideo('${s.videoId}')" class="px-5 py-2.5 rounded-full gold-gradient text-[#120e0b] text-xs font-extrabold shadow-lg flex items-center gap-2">
+              <i class="fa-solid fa-play"></i> Watch Now
+            </button>
+            <button onclick="switchView('reels')" class="px-5 py-2.5 rounded-full bg-[#6e2135] hover:bg-[#842941] text-[#f4ead5] text-xs font-bold flex items-center gap-2">
+              <i class="fa-solid fa-bolt text-[#d4af37]"></i> Watch Reels
+            </button>
+            <button onclick="toggleRemindsByChannel('Caliphate Archives')" class="px-4 py-2.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur border border-[#d4af37]/40 text-[#f4ead5] text-xs font-bold flex items-center gap-1.5">
+              <i class="fa-solid fa-bell text-[#d4af37]"></i> ${remindsChannels.has('Caliphate Archives') ? 'Reminded ✓' : 'Reminds Me'}
+            </button>
+          </div>
+        </div>
+      `;
+      document.getElementById('hero-dots').innerHTML = heroSlides.map((_, i) => `
+        <button onclick="heroIdx=${i}; renderHero()" class="h-2 rounded-full transition-all ${i === heroIdx ? 'w-7 bg-[#d4af37]' : 'w-2 bg-white/40'}"></button>
+      `).join('');
+    }
+    const nextHero = () => { heroIdx = (heroIdx + 1) % heroSlides.length; renderHero(); };
+    const prevHero = () => { heroIdx = (heroIdx + heroSlides.length - 1) % heroSlides.length; renderHero(); };
+
+    function renderCategories() {
+      document.getElementById('category-pills').innerHTML = categories.map(cat => `
+        <button onclick="selectCategory('${cat}')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all ${
+          cat === activeCat
+            ? 'gold-gradient text-[#120e0b] shadow'
+            : 'bg-white/70 dark:bg-[#1b1511] border border-amber-700/20 dark:border-[#d4af37]/20 hover:border-[#d4af37]'
+        }">${cat}</button>
+      `).join('');
+
+      document.getElementById('right-shortcuts').innerHTML = categories.slice(1, 9).map(cat => `
+        <button onclick="selectCategory('${cat}'); switchView('home')" class="w-full text-left px-3 py-1.5 rounded-lg opacity-80 hover:opacity-100 hover:bg-amber-500/15 transition-colors">${cat}</button>
+      `).join('');
+    }
+
+    function renderVideoCard(v) {
+      const isLocked = v.tokens > 0 && !unlockedIds.has(v.id);
+      return `
+        <article class="group bg-white/85 dark:bg-[#1b1511] rounded-2xl overflow-hidden border royal-card-border hover:border-[#d4af37]/70 hover:shadow-xl transition-all flex flex-col">
+          <div onclick="attemptOpenVideo('${v.id}')" class="relative aspect-video overflow-hidden cursor-pointer bg-black">
+            <img src="${v.thumb}" alt="${v.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ${isLocked ? 'opacity-70' : ''}" loading="lazy" />
+            <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/75 text-[#d4af37] text-[10px] font-bold border border-[#d4af37]/30">${v.cat}</span>
+            <span class="absolute bottom-2 right-2 px-1.5 py-0.5 rounded bg-black/85 text-[#f4ead5] text-[10px] font-bold tabular-nums">${v.duration}</span>
+            ${isLocked ? `
+              <div class="absolute inset-0 flex items-center justify-center bg-black/35">
+                <span class="px-3.5 py-1.5 rounded-full gold-gradient text-[#120e0b] text-xs font-extrabold shadow-lg flex items-center gap-1.5">
+                  <i class="fa-solid fa-lock"></i> Unlock • ${v.tokens} Tokens
+                </span>
+              </div>
+            ` : ''}
+          </div>
+          <div class="p-3.5 flex flex-col justify-between flex-1">
+            <div>
+              <h3 onclick="attemptOpenVideo('${v.id}')" class="font-display font-bold text-sm leading-snug line-clamp-2 cursor-pointer group-hover:text-amber-700 dark:group-hover:text-[#d4af37] transition-colors">${v.title}</h3>
+              <p class="mt-1 text-xs opacity-70">${v.channel} • ${v.lang}</p>
+            </div>
+            <div class="mt-2.5 flex items-center justify-between text-[11px] opacity-75">
+              <span>${v.views} views</span>
+              <button onclick="toggleRemindsByChannel('${v.channel}', event)" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${remindsChannels.has(v.channel) ? 'bg-[#1f5f5b] text-[#f4ead5]' : 'bg-[#b85d3b]/20 text-[#b85d3b] dark:text-amber-300'}">
+                ${remindsChannels.has(v.channel) ? 'Reminded ✓' : 'Reminds Me'}
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function getFiltered() {
+      const q = (document.getElementById('search-input').value || '').toLowerCase();
+      return videosData.filter(v =>
+        (activeCat === 'All' || v.cat === activeCat) &&
+        (activeLang === 'All' || v.lang === activeLang) &&
+        (!q || v.title.toLowerCase().includes(q) || v.cat.toLowerCase().includes(q) || v.channel.toLowerCase().includes(q))
+      );
+    }
+
+    function renderGrid() {
+      const list = getFiltered();
+      document.getElementById('feed-count').textContent = `${list.length} items shown`;
+      document.getElementById('video-grid').innerHTML = list.map(renderVideoCard).join('');
+    }
+
+    function renderSuggestions() {
+      document.getElementById('left-suggestions-list').innerHTML = videosData.map(v => `
+        <div onclick="attemptOpenVideo('${v.id}')" class="flex gap-2.5 p-1.5 rounded-xl cursor-pointer transition-colors ${v.id === activeVideoId ? 'bg-[#d4af37]/20 ring-1 ring-[#d4af37]/40' : 'hover:bg-amber-500/10'}">
+          <div class="relative w-28 aspect-video rounded-lg overflow-hidden shrink-0 bg-black">
+            <img src="${v.thumb}" class="w-full h-full object-cover" />
+            <span class="absolute bottom-1 right-1 px-1 py-0.5 rounded bg-black/80 text-[#f4ead5] text-[9px] font-bold">${v.tokens > 0 && !unlockedIds.has(v.id) ? '🔒 ' + v.tokens : v.duration}</span>
+          </div>
+          <div class="min-w-0 flex-1 flex flex-col justify-center">
+            <h4 class="text-xs font-bold leading-snug line-clamp-2">${v.title}</h4>
+            <p class="text-[10px] opacity-65 truncate mt-0.5">${v.channel}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderReels() {
+      document.getElementById('reels-container').innerHTML = videosData.map(v => `
+        <div class="reel-slide relative h-full w-full flex items-center justify-center bg-[#090705]">
+          <video src="${v.src}" poster="${v.thumb}" class="h-full w-full max-w-md object-cover" loop playsinline controls></video>
+          <div class="absolute right-4 bottom-24 flex flex-col gap-3.5 text-[#f4ead5] text-center">
+            <button onclick="toggleLikeById('${v.id}')" class="flex flex-col items-center gap-1">
+              <span class="w-11 h-11 rounded-full bg-black/60 backdrop-blur border border-[#d4af37]/30 flex items-center justify-center"><i class="fa-solid fa-heart text-rose-400"></i></span>
+              <span class="text-[10px] font-bold">Love</span>
+            </button>
+            <button onclick="toggleRemindsByChannel('${v.channel}')" class="flex flex-col items-center gap-1">
+              <span class="w-11 h-11 rounded-full bg-[#b85d3b] flex items-center justify-center"><i class="fa-solid fa-bell"></i></span>
+              <span class="text-[10px] font-bold">Reminds</span>
+            </button>
+            <button onclick="copyShare()" class="flex flex-col items-center gap-1">
+              <span class="w-11 h-11 rounded-full bg-black/60 backdrop-blur border border-[#d4af37]/30 flex items-center justify-center"><i class="fa-solid fa-share"></i></span>
+              <span class="text-[10px] font-bold">Share</span>
+            </button>
+          </div>
+          <div class="absolute left-4 bottom-8 max-w-xs text-[#f4ead5] drop-shadow">
+            <span class="px-2 py-0.5 rounded-full gold-gradient text-[#120e0b] text-[9px] font-extrabold">${v.cat}</span>
+            <p class="text-sm font-display font-bold mt-1 leading-snug">${v.title}</p>
+            <p class="text-xs text-[#d4af37]">@${v.channel}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==========================================
+    // TOKEN UNLOCK + VIDEO PLAYER + AI AD SYSTEM
+    // ==========================================
+    function attemptOpenVideo(id) {
+      const v = videosData.find(x => x.id === id);
+      if (v.tokens > 0 && !unlockedIds.has(v.id)) {
+        if (tokens >= v.tokens) {
+          tokens -= v.tokens;
+          unlockedIds.add(v.id);
+          persist();
+          showToast(`Unlocked "${v.title}" for ${v.tokens} Tokens!`, 'success');
+          renderGrid();
+          renderSuggestions();
+        } else {
+          showToast(`Need ${v.tokens} Tokens to unlock. Buy more via Card!`, 'info');
+          openTokenModal();
+          return;
+        }
+      }
+      openPlayer(v);
+    }
+
+    function openPlayer(v) {
+      activeVideoId = v.id;
+      const p = document.getElementById('main-player');
+      p.src = v.src;
+      p.poster = v.thumb;
+
+      document.getElementById('watch-title').textContent = v.title;
+      document.getElementById('watch-cat-badge').textContent = v.cat;
+      document.getElementById('watch-lang-badge').textContent = `🌐 ${v.lang}`;
+      document.getElementById('watch-meta').textContent = `${v.channel} • ${v.views} views`;
+      document.getElementById('watch-desc').textContent = v.desc;
+      updateWatchBtns();
+      renderComments(v.id);
+      renderSuggestions();
+      switchView('watch');
+      triggerAIAd(v);
+    }
+
+    function triggerAIAd(v) {
+      clearInterval(adTimer);
+      const overlay = document.getElementById('ai-ad-overlay');
+      const skipBtn = document.getElementById('skip-ad-btn');
+      const bar = document.getElementById('ai-ad-bar');
+
+      document.getElementById('ai-ad-category').textContent = `Matched to: ${v.cat}`;
+      document.getElementById('ai-ad-title').textContent = `Master ${v.cat} — Historo Academy`;
+      document.getElementById('ai-ad-desc').textContent = `Explore museum-curated courses, rare books & archival documentaries inspired by what you are watching.`;
+
+      overlay.classList.remove('hidden');
+      let left = 5;
+      skipBtn.disabled = true;
+      skipBtn.textContent = `Skip Ad in ${left}s`;
+      bar.style.width = '0%';
+
+      adTimer = setInterval(() => {
+        left--;
+        bar.style.width = `${((5 - left) / 5) * 100}%`;
+        if (left <= 0) {
+          clearInterval(adTimer);
+          skipBtn.disabled = false;
+          skipBtn.textContent = 'Skip Ad →';
+          skipBtn.className = 'px-4 py-1.5 rounded-full gold-gradient text-[#120e0b] text-xs font-extrabold cursor-pointer';
+        } else {
+          skipBtn.textContent = `Skip Ad in ${left}s`;
+        }
+      }, 1000);
+    }
+
+    function skipAd() {
+      clearInterval(adTimer);
+      document.getElementById('ai-ad-overlay').classList.add('hidden');
+      const p = document.getElementById('main-player');
+      p.play().catch(() => {});
+      syncIcons(true);
+    }
+
+    function togglePlay() {
+      const p = document.getElementById('main-player');
+      if (p.paused) { p.play().catch(() => {}); syncIcons(true); }
+      else { p.pause(); syncIcons(false); }
+    }
+    function syncIcons(playing) {
+      document.getElementById('center-play-btn').classList.toggle('opacity-0', playing);
+      document.getElementById('center-play-btn').classList.toggle('pointer-events-none', playing);
+      document.getElementById('ctrl-play-icon').className = playing ? 'fa-solid fa-pause' : 'fa-solid fa-play';
+    }
+    function toggleMute() {
+      const p = document.getElementById('main-player');
+      p.muted = !p.muted;
+      document.getElementById('ctrl-vol-icon').className = p.muted ? 'fa-solid fa-volume-xmark text-rose-400' : 'fa-solid fa-volume-high';
+    }
+    function seekPlayer(val) {
+      const p = document.getElementById('main-player');
+      if (p.duration) p.currentTime = (val / 100) * p.duration;
+    }
+    function setSpeed(val) { document.getElementById('main-player').playbackRate = Number(val); }
+    function toggleTheater() { document.getElementById('left-suggestions').classList.toggle('lg:flex'); }
+    function goFullscreen() { document.getElementById('main-player').requestFullscreen?.(); }
+
+    // ==========================================
+    // INTERACTIONS: REMINDS ME, LIKES, COMMENTS, TOKENS
+    // ==========================================
+    function toggleRemindsCurrent() {
+      const v = videosData.find(x => x.id === activeVideoId);
+      toggleRemindsByChannel(v.channel);
+      updateWatchBtns();
+    }
+    function toggleRemindsByChannel(ch, e) {
+      if (e) e.stopPropagation();
+      remindsChannels.has(ch) ? remindsChannels.delete(ch) : remindsChannels.add(ch);
+      persist();
+      renderHero();
+      renderGrid();
+      showToast(remindsChannels.has(ch) ? `Reminds Me ON for ${ch} 🔔` : `Reminds Me OFF for ${ch}`, 'info');
+    }
+    function toggleLikeCurrent() { toggleLikeById(activeVideoId); updateWatchBtns(); }
+    function toggleLikeById(id) {
+      likedIds.has(id) ? likedIds.delete(id) : likedIds.add(id);
+      persist();
+      showToast(likedIds.has(id) ? 'Added to Loved Chronicles ❤️' : 'Removed love', 'info');
+    }
+    function toggleSaveCurrent() {
+      savedIds.has(activeVideoId) ? savedIds.delete(activeVideoId) : savedIds.add(activeVideoId);
+      persist();
+      showToast(savedIds.has(activeVideoId) ? 'Saved to Library!' : 'Removed from Library', 'success');
+    }
+    function updateWatchBtns() {
+      const v = videosData.find(x => x.id === activeVideoId);
+      document.getElementById('watch-reminds-btn').innerHTML = `<i class="fa-solid fa-bell"></i> ${remindsChannels.has(v.channel) ? 'Reminded ✓' : 'Reminds Me'}`;
+      document.getElementById('watch-like-count').textContent = (v.likes + (likedIds.has(v.id) ? 1 : 0)).toLocaleString();
+    }
+
+    function renderComments(id) {
+      const list = commentsMap[id] || [];
+      document.getElementById('comments-title').textContent = `Scholarly Comments (${list.length})`;
+      document.getElementById('comments-list').innerHTML = list.map(c => `
+        <div class="p-3 rounded-xl bg-amber-50/70 dark:bg-[#241c16] border border-amber-700/15 dark:border-[#d4af37]/15 text-xs">
+          <span class="font-bold text-amber-800 dark:text-[#d4af37]">${c.author}</span>
+          <p class="mt-1 opacity-85">${c.text}</p>
+        </div>
+      `).join('');
+    }
+    function postComment(e) {
+      e.preventDefault();
+      const input = document.getElementById('comment-input');
+      if (!commentsMap[activeVideoId]) commentsMap[activeVideoId] = [];
+      commentsMap[activeVideoId].unshift({ author: 'You (Chronicle Member)', text: input.value.trim() });
+      input.value = '';
+      persist();
+      renderComments(activeVideoId);
+      showToast('Comment posted!', 'success');
+    }
+
+    // Sub-views
+    function renderSubViews() {
+      document.getElementById('movies-grid').innerHTML = videosData.filter(v => v.cat === 'Movies' || v.cat === 'TV Series' || v.tokens > 0).map(renderVideoCard).join('');
+      document.getElementById('podcasts-grid').innerHTML = podcastsData.map(p => `
+        <div class="p-4 rounded-2xl bg-white/80 dark:bg-[#1b1511] border royal-card-border flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-xl bg-[#1f5f5b] flex items-end justify-center gap-1 p-2.5 shrink-0">
+              <span class="w-1 h-full bg-[#d4af37] rounded wave-bar"></span>
+              <span class="w-1 h-2/3 bg-[#d4af37] rounded wave-bar" style="animation-delay:0.2s"></span>
+              <span class="w-1 h-4/5 bg-[#d4af37] rounded wave-bar" style="animation-delay:0.4s"></span>
+            </div>
+            <div>
+              <h3 class="font-display font-bold text-sm">${p.title}</h3>
+              <p class="text-xs opacity-70">${p.host} • ${p.eps} (${p.duration})</p>
+            </div>
+          </div>
+          <button onclick="showToast('Playing latest podcast episode...', 'info')" class="px-3.5 py-1.5 rounded-full gold-gradient text-[#120e0b] text-xs font-extrabold shrink-0">Listen</button>
+        </div>
+      `).join('');
+      document.getElementById('courses-grid').innerHTML = coursesData.map(c => `
+        <div class="p-5 rounded-2xl bg-white/80 dark:bg-[#1b1511] border royal-card-border flex flex-col justify-between gap-3">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full bg-[#1e4268] text-[#f4ead5] text-[10px] font-bold">${c.badge}</span>
+            <h3 class="font-display font-bold text-base mt-2">${c.title}</h3>
+            <p class="text-xs opacity-70 mt-1">${c.level} • ${c.lessons}</p>
+          </div>
+          <button onclick="showToast('Enrolled in course!', 'success')" class="w-full py-2 rounded-xl bg-[#1f5f5b] text-[#f4ead5] text-xs font-bold">Start Course</button>
+        </div>
+      `).join('');
+      document.getElementById('brands-grid').innerHTML = brandsData.map(b => `
+        <div class="p-4 rounded-2xl bg-white/80 dark:bg-[#1b1511] border royal-card-border flex items-center justify-between gap-3">
+          <div>
+            <h3 class="font-display font-bold text-sm">${b.name}</h3>
+            <p class="text-xs opacity-70">${b.role} • ${b.subs} followers</p>
+          </div>
+          <button onclick="toggleRemindsByChannel('${b.name}')" class="px-3 py-1 rounded-full bg-[#b85d3b] text-[#f4ead5] text-[11px] font-bold shrink-0">Reminds Me</button>
+        </div>
+      `).join('');
+      document.getElementById('library-grid').innerHTML = videosData.filter(v => savedIds.has(v.id) || unlockedIds.has(v.id)).map(renderVideoCard).join('');
+    }
+
+    // Navigation & Modals
+    function switchView(view) {
+      ['home', 'watch', 'reels', 'movies', 'podcasts', 'courses', 'brands', 'library'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.add('hidden');
+      });
+      document.getElementById(`view-${view}`).classList.remove('hidden');
+      if (view === 'reels') renderReels();
+      if (['movies', 'podcasts', 'courses', 'brands', 'library'].includes(view)) renderSubViews();
+      if (window.innerWidth < 1024) {
+        document.getElementById('right-sidebar').classList.add('translate-x-full');
+        document.getElementById('right-backdrop').classList.add('hidden');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function toggleRightSidebar() {
+      const sb = document.getElementById('right-sidebar');
+      if (window.innerWidth < 1024) {
+        sb.classList.toggle('translate-x-full');
+        document.getElementById('right-backdrop').classList.toggle('hidden');
+      } else sb.classList.toggle('lg:hidden');
+    }
+    function selectCategory(cat) { activeCat = cat; renderCategories(); renderGrid(); }
+    function changeLanguage(lang) { activeLang = lang; renderGrid(); }
+    function handleSearch(val) { document.getElementById('clear-search').classList.toggle('hidden', !val); renderGrid(); }
+    function clearSearch() { document.getElementById('search-input').value = ''; document.getElementById('clear-search').classList.add('hidden'); activeCat = 'All'; activeLang = 'All'; renderCategories(); renderGrid(); }
+
+    function openTokenModal() { document.getElementById('token-modal').classList.remove('hidden'); }
+    function closeTokenModal() { document.getElementById('token-modal').classList.add('hidden'); }
+    function selectPack(tk, price) {
+      selectedPack = { tokens: tk, price };
+      document.getElementById('buy-pack-submit').textContent = `Pay ${price} • Add ${tk.toLocaleString()} Tokens`;
+    }
+    function completeTokenPurchase(e) {
+      e.preventDefault();
+      tokens += selectedPack.tokens;
+      persist();
+      closeTokenModal();
+      showToast(`Added ${selectedPack.tokens.toLocaleString()} Historo Tokens to your Wallet!`, 'success');
+    }
+
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+    }
+    function copyShare() {
+      const temp = document.createElement('input');
+      temp.value = window.location.href;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('Share link copied!', 'success');
+    }
+    function showToast(msg, type = 'info') {
+      const el = document.createElement('div');
+      el.className = `px-4 py-2 rounded-full text-xs font-bold shadow-xl ${type === 'success' ? 'gold-gradient text-[#120e0b]' : 'bg-[#241c16] text-[#f4ead5] border border-[#d4af37]/40'}`;
+      el.textContent = msg;
+      document.getElementById('toast-container').appendChild(el);
+      setTimeout(() => el.remove(), 2600);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateWalletUI();
+      renderHero();
+      renderCategories();
+      renderGrid();
+      renderSuggestions();
+      const p = document.getElementById('main-player');
+      p.addEventListener('timeupdate', () => {
+        if (!p.duration) return;
+        document.getElementById('player-scrubber').value = (p.currentTime / p.duration) * 100;
+        const fmt = s => `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+        document.getElementById('player-time').textContent = `${fmt(p.currentTime)} / ${fmt(p.duration)}`;
+      });
+    });
+  </script>
+</body>
+</html>
